@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+export PYTHONPATH=/app/lib/view:/app/lib/view-python
+export PYTHONNOUSERSITE=1
+export VIEW_APP_LAUNCHER=/app/bin/view-app
+export VIEW_NO_UPDATE_CHECK=1
+export GTK_USE_PORTAL=1
+exec python3 -s -P -m preview "$@"

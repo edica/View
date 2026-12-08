@@ -1,0 +1,123 @@
+{
+  "app-id": "io.github.zdong104.View",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "50",
+  "sdk": "org.gnome.Sdk",
+  "command": "view-app",
+  "branch": "security",
+  "finish-args": [
+    "--socket=wayland",
+    "--device=dri",
+    "--socket=pulseaudio",
+    "--env=GTK_USE_PORTAL=1",
+    "--env=VIEW_NO_UPDATE_CHECK=1",
+    "--env=GDK_BACKEND=wayland"
+  ],
+  "modules": [
+    {
+      "name": "poppler-data",
+      "buildsystem": "simple",
+      "build-commands": [
+        "make install prefix=/app"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://poppler.freedesktop.org/poppler-data-0.4.12.tar.gz",
+          "sha256": "c835b640a40ce357e1b83666aabd95edffa24ddddd49b8daff63adb851cdab74"
+        }
+      ]
+    },
+    {
+      "name": "poppler",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DCMAKE_INSTALL_LIBDIR=/app/lib",
+        "-DBUILD_GTK_TESTS=OFF",
+        "-DBUILD_CPP_TESTS=OFF",
+        "-DENABLE_CPP=OFF",
+        "-DENABLE_BOOST=OFF",
+        "-DENABLE_GOBJECT_INTROSPECTION=ON",
+        "-DENABLE_GLIB=ON",
+        "-DENABLE_LIBOPENJPEG=openjpeg2",
+        "-DENABLE_QT5=OFF",
+        "-DENABLE_QT6=OFF",
+        "-DENABLE_UTILS=OFF"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://poppler.freedesktop.org/poppler-26.11.0.tar.xz",
+          "sha256": "41c32680160addf5a8dd7a830e4869c01e9f6bee1abb91e44fabd1ba9d7828fb"
+        }
+      ]
+    },
+    {
+      "name": "ghostscript",
+      "buildsystem": "autotools",
+      "no-autogen": true,
+      "config-opts": [
+        "--disable-cups",
+        "--disable-gtk",
+        "--without-tesseract",
+        "--without-libpaper",
+        "--without-pdftoraster"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/ghostscript-10.08.0.tar.gz",
+          "sha256": "caf199e3f233f1290b27d0972d636f66c303355f2353309b7bfddf1edda06b3d"
+        }
+      ]
+    },
+    {
+      "name": "view",
+      "buildsystem": "simple",
+      "build-commands": [
+        "python3 -I -m pip --isolated install --disable-pip-version-check --no-cache-dir --no-index --find-links=wheels --only-binary=:all: --require-hashes --ignore-installed --target=/app/lib/view-python -r requirements.lock",
+        "python3 -I patch.py",
+        "install -d /app/lib/view /app/bin",
+        "cp -a preview /app/lib/view/",
+        "install -Dm755 view-app /app/bin/view-app",
+        "install -Dm644 data/io.github.zdong104.View.desktop /app/share/applications/io.github.zdong104.View.desktop",
+        "install -Dm644 data/io.github.zdong104.View.svg /app/share/icons/hicolor/scalable/apps/io.github.zdong104.View.svg",
+        "install -Dm644 data/io.github.zdong104.View.metainfo.xml /app/share/metainfo/io.github.zdong104.View.metainfo.xml",
+        "install -Dm644 data/view-nautilus-extension.py /app/lib/view/data/view-nautilus-extension.py",
+        "install -Dm644 LICENSE /app/share/licenses/io.github.zdong104.View/LICENSE",
+        "install -Dm644 requirements.lock /app/share/view/requirements.lock",
+        "install -Dm644 dependencies.json /app/share/view/dependencies.json",
+        "python3 -m compileall -q /app/lib/view/preview",
+        "PYTHONPATH=/app/lib/view:/app/lib/view-python python3 -c 'import gi, cairo, numpy, PIL, pypdf, OpenGL, img2pdf, openpyxl, pygments, ezdxf, markdown_it, rapidocr, onnxruntime, ctranslate2, sentencepiece; gi.require_version(\"Poppler\", \"0.18\"); from gi.repository import Poppler, Gst; Gst.init(None); assert Gst.ElementFactory.find(\"gtk4paintablesink\"), \"Missing gtk4paintablesink\"; assert Gst.ElementFactory.find(\"playbin3\"); print(\"Required imports and media plugins OK\")'",
+        "gs --version"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "source"
+        },
+        {
+          "type": "file",
+          "path": "patch.py"
+        },
+        {
+          "type": "file",
+          "path": "view-app"
+        },
+        {
+          "type": "file",
+          "path": "requirements.lock"
+        },
+        {
+          "type": "file",
+          "path": "dependencies.json"
+        },
+        {
+          "type": "dir",
+          "path": "wheels",
+          "dest": "wheels"
+        }
+      ]
+    }
+  ]
+}
